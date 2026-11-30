@@ -1,5 +1,10 @@
-# Sort git branches chronologically
-alias gb="git for-each-ref --sort=-committerdate refs/heads/ --format='%(HEAD) %(color:yellow)%(refname:short)%(color:reset) - %(color:red)%(objectname:short)%(color:reset) - %(contents:subject) - %(authorname) (%(color:green)%(committerdate:relative)%(color:reset))'"
+# Sort git branches chronologically, show only those with a commit in the last month
+unalias gb 2>/dev/null
+gb() {
+  git for-each-ref --sort=-committerdate refs/heads/ --color=always \
+    --format='%(committerdate:unix) %(HEAD) %(color:yellow)%(refname:short)%(color:reset) - %(color:red)%(objectname:short)%(color:reset) - %(contents:subject) - %(authorname) (%(color:green)%(committerdate:relative)%(color:reset))' |
+    awk -v cutoff="$(date -d '1 month ago' +%s)" '$1 < cutoff { exit } { sub(/^[0-9]+ /, ""); print }'
+}
 
 # Open files from terminal
 alias o='xdg-open'
